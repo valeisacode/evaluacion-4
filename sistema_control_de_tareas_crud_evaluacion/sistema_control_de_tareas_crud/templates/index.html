@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    <title>Inicio - Sistema de Control de Tareas</title>
+{% endblock %}
+
+{% block contenido %}
+<!-- BANNER PRINCIPAL -->
+<section class="hero-panel p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge rounded-pill text-bg-primary mb-3 px-3 py-2">
+                <i class="bi bi-layers me-1"></i>Gestión de Actividades y Seguimiento
+            </span>
+            <h1 class="display-6 fw-bold text-dark mb-3">
+                Organiza tus tareas con claridad y rapidez
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Crea, consulta, actualiza y elimina tareas en un flujo completo con Vistas Basadas en Clases (CBV), control de permisos por perfil y documentación OpenAPI.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'tareas:lista' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-list-check me-2"></i>Ver listado de tareas
+                    </a>
+                    {% if perms.tareas.add_tarea %}
+                        <a href="{% url 'tareas:crear' %}" class="btn btn-outline-primary btn-lg px-4">
+                            <i class="bi bi-plus-lg me-2"></i>Nueva tarea
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                    </a>
+                {% endif %}
+                <a href="/swagger/" class="btn btn-outline-dark btn-lg px-4" target="_blank">
+                    <i class="bi bi-file-earmark-code me-2"></i>Swagger
+                </a>
+                <a href="/redoc/" class="btn btn-outline-secondary btn-lg px-4" target="_blank">
+                    <i class="bi bi-book me-2"></i>ReDoc
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-dark">Estado general</span>
+                    <i class="bi bi-graph-up-arrow text-primary fs-4"></i>
+                </div>
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <span class="text-secondary small">Pendientes</span>
+                    <span class="badge rounded-pill text-bg-secondary">{{ pendientes }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <span class="text-secondary small">En progreso</span>
+                    <span class="badge rounded-pill text-bg-warning">{{ en_progreso }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2">
+                    <span class="text-secondary small">Completadas</span>
+                    <span class="badge rounded-pill text-bg-success">{{ completadas }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TARJETAS DE MÉTRICAS -->
+<section class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card card-modern h-100 bg-white">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold text-dark lh-1">{{ total_tareas }}</div>
+                    <small class="text-muted">Total tareas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="card card-modern h-100 bg-white">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-secondary bg-opacity-10 text-secondary">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold text-dark lh-1">{{ pendientes }}</div>
+                    <small class="text-muted">Pendientes</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="card card-modern h-100 bg-white">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold text-dark lh-1">{{ en_progreso }}</div>
+                    <small class="text-muted">En progreso</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="card card-modern h-100 bg-white">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold text-dark lh-1">{{ completadas }}</div>
+                    <small class="text-muted">Completadas</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TAREAS RECIENTES -->
+<section class="card card-modern bg-white">
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+        <h2 class="h5 fw-bold mb-0 text-dark">
+            <i class="bi bi-clock me-2 text-primary"></i>Últimas tareas registradas
+        </h2>
+        {% if user.is_authenticated %}
+            <a href="{% url 'tareas:lista' %}" class="btn btn-sm btn-outline-primary">
+                Ver todas
+            </a>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        {% if ultimas_tareas %}
+            <div class="list-group list-group-flush">
+                {% for tarea in ultimas_tareas %}
+                    <a href="{% url 'tareas:detalle' tarea.pk %}"
+                       class="list-group-item list-group-item-action px-4 py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                        <div>
+                            <div class="fw-semibold text-dark">{{ tarea.titulo }}</div>
+                            <small class="text-muted">
+                                <i class="bi bi-person me-1"></i>{{ tarea.responsable|default:"Sin asignar" }}
+                                {% if tarea.fecha_limite %}
+                                    &bull; <i class="bi bi-calendar-event ms-1 me-1"></i>{{ tarea.fecha_limite }}
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div>
+                            {% if tarea.estado == "completada" %}
+                                <span class="badge rounded-pill text-bg-success px-3 py-2">{{ tarea.get_estado_display }}</span>
+                            {% elif tarea.estado == "en_progreso" %}
+                                <span class="badge rounded-pill text-bg-warning px-3 py-2">{{ tarea.get_estado_display }}</span>
+                            {% else %}
+                                <span class="badge rounded-pill text-bg-secondary px-3 py-2">{{ tarea.get_estado_display }}</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 px-3">
+                <i class="bi bi-clipboard-plus fs-1 text-muted d-block mb-2"></i>
+                <p class="text-muted mb-3">Todavía no hay tareas registradas en el sistema.</p>
+                {% if perms.tareas.add_tarea %}
+                    <a href="{% url 'tareas:crear' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Crear primera tarea
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

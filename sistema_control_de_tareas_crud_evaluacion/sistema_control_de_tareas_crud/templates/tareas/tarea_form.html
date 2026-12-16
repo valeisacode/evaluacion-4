@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    <title>{% if object %}Editar Tarea{% else %}Nueva Tarea{% endif %} - Control de Tareas</title>
+{% endblock %}
+
+{% block contenido %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'tareas:inicio' %}">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'tareas:lista' %}">Tareas</a></li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {% if object %}Editar tarea{% else %}Nueva tarea{% endif %}
+        </li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-modern bg-white">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h1 class="h4 fw-bold text-dark mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil-square text-warning me-2"></i>Editar tarea: {{ object.titulo }}
+                    {% else %}
+                        <i class="bi bi-plus-circle text-primary me-2"></i>Crear nueva tarea
+                    {% endif %}
+                </h1>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors|striptags }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold text-dark">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ field.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                            <i class="bi bi-check-lg me-1"></i>Guardar cambios
+                        </button>
+                        <a href="{% url 'tareas:lista' %}" class="btn btn-outline-secondary px-4">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
